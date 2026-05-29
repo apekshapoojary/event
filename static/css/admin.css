@@ -142,3 +142,80 @@ h1, h2, h3, h4 {
     margin-top: auto;
     border-top: 1px solid var(--border);
 }
+
+/* Mobile Responsive Optimizations for Admin */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column !important;
+    }
+
+    /* Navigation Drawer Refactor */
+    .sidebar {
+        position: relative !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 15px 20px !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border) !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        z-index: 1000 !important;
+    }
+
+    .sidebar .logo {
+        padding: 0 !important;
+        margin-bottom: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .sidebar ul {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 5px !important;
+        flex-wrap: wrap !important;
+        width: auto !important;
+    }
+
+    .sidebar ul li a {
+        padding: 8px 12px !important;
+        font-size: 0.75rem !important;
+        gap: 8px !important;
+    }
+
+    .sidebar ul li.btn-logout {
+        margin-top: 0 !important;
+        border-top: none !important;
+    }
+
+    /* Layout Area Refactor */
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .top-nav {
+        padding: 0 15px !important;
+        height: 60px !important;
+        justify-content: center !important;
+    }
+
+    .content-body {
+        padding: 15px !important;
+    }
+
+    /* Tables horizontal responsive wrapper */
+    .table-container {
+        overflow-x: auto !important;
+        width: 100% !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 600px !important;
+    }
+}
