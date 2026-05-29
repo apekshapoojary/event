@@ -66,10 +66,100 @@ def google_login():
 
 @auth_bp.route('/login/google/callback')
 def google_callback():
-    # This is where Google redirects back with a code
-    # Real implementation would exchange code for tokens and log the user in
-    flash('Google Authentication Handshake initiated. (Full integration requires real Client Secret)', 'info')
-    return redirect(url_for('dashboard.dashboard'))
+    code = request.args.get('code')
+    if not code:
+        flash('Google Login failed: Authorization code not found.', 'error')
+        return redirect(url_for('auth.login'))
+        
+    from flask import current_app
+    client_id = current_app.config.get('GOOGLE_CLIENT_ID')
+    client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET')
+    
+    if client_id == 'PASTE_CLIENT_ID_HERE' or client_secret == 'PASTE_CLIENT_SECRET_HERE':
+        # Fallback to simulation if credentials aren't set
+        mock_user = {
+            "name": "Google Test User",
+            "email": "testuser@gmail.com",
+            "role": "student"
+        }
+        user = db.users.find_one({"email": mock_user['email']})
+        if not user:
+            user_id = db.users.insert_one(mock_user).inserted_id
+            user = db.users.find_one({"_id": user_id})
+        session['user_id'] = str(user['_id'])
+        session['role'] = user['role']
+        session['name'] = user['name']
+        flash('Successfully logged in via Google Simulation (Credentials not set)', 'success')
+        return redirect(url_for('dashboard.dashboard'))
+        
+    # Exchange authorization code for access token using standard library urllib
+    try:
+        import urllib.request
+        import urllib.parse
+        import json
+        
+        token_url = "https://oauth2.googleapis.com/token"
+        redirect_uri = url_for('auth.google_callback', _external=True)
+        
+        data = urllib.parse.urlencode({
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code"
+        }).encode('utf-8')
+        
+        req = urllib.request.Request(token_url, data=data, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as response:
+            token_data = json.loads(response.read().decode('utf-8'))
+            
+        access_token = token_data.get('access_token')
+        if not access_token:
+            flash('Google Login failed: Access token could not be retrieved.', 'error')
+            return redirect(url_for('auth.login'))
+            
+        # Fetch user profile details
+        userinfo_url = "https://www.googleapis.com/oauth2/v3/userinfo"
+        req_profile = urllib.request.Request(userinfo_url, headers={"Authorization": f"Bearer {access_token}"})
+        with urllib.request.urlopen(req_profile, timeout=10) as response_profile:
+            profile_data = json.loads(response_profile.read().decode('utf-8'))
+            
+        email = profile_data.get('email')
+        name = profile_data.get('name') or profile_data.get('given_name') or 'Google User'
+        
+        if not email:
+            flash('Google Login failed: Email details not found.', 'error')
+            return redirect(url_for('auth.login'))
+            
+        # Check if user exists in database, or register them
+        user = db.users.find_one({"email": email})
+        if not user:
+            # Create a new student record
+            new_user = {
+                "name": name,
+                "email": email,
+                "role": "student"
+            }
+            res = db.users.insert_one(new_user)
+            user = db.users.find_one({"_id": res.inserted_id})
+            
+        # Log the user in
+        session['user_id'] = str(user['_id'])
+        session['role'] = user['role']
+        session['name'] = user['name']
+        
+        if user['role'] in ['admin', 'organizer']:
+            session['admin_id'] = str(user['_id'])
+            session['admin_email'] = user['email']
+            flash(f'Logged in as {user["role"].capitalize()}: {user["name"]}', 'success')
+            return redirect(url_for('admin.dashboard'))
+            
+        flash(f'Welcome, {user["name"]}! Successfully authenticated via Google.', 'success')
+        return redirect(url_for('dashboard.dashboard'))
+        
+    except Exception as e:
+        flash(f'Google Authentication failed: {str(e)}', 'error')
+        return redirect(url_for('auth.login'))
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():

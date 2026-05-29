@@ -98,12 +98,27 @@ app.register_blueprint(admin_bp)
 bcrypt.init_app(app)
 
 # Mail Configuration (Set these to receive real emails)
+mail_username = os.environ.get('MAIL_USERNAME') or 'YOUR_GMAIL@gmail.com'
+mail_password = os.environ.get('MAIL_PASSWORD') or 'YOUR_16_DIGIT_APP_PASSWORD'
+
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME') or 'YOUR_GMAIL@gmail.com'
-app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD') or 'YOUR_16_DIGIT_APP_PASSWORD'
-app.config['MAIL_DEFAULT_SENDER'] = app.config['MAIL_USERNAME']
+app.config['MAIL_USERNAME'] = mail_username
+app.config['MAIL_PASSWORD'] = mail_password
+app.config['MAIL_DEFAULT_SENDER'] = mail_username
+
+# Check if we should run in mock mode
+if mail_username in ['your-email@gmail.com', 'YOUR_GMAIL@gmail.com'] or mail_password in ['your-password', 'YOUR_16_DIGIT_APP_PASSWORD']:
+    app.config['MAIL_SUPPRESS_SEND'] = True
+    app.config['MAIL_MOCK'] = True
+    print("\n" + "="*80)
+    print(" WARNING: SMTP Mail credentials are not configured (using placeholders).")
+    print(" Email sending is mocked: details will print to console, no network connection.")
+    print("="*80 + "\n")
+else:
+    app.config['MAIL_SUPPRESS_SEND'] = False
+    app.config['MAIL_MOCK'] = False
 
 # Google OAuth Configuration (Get these from Google Cloud Console)
 app.config['GOOGLE_CLIENT_ID'] = os.environ.get('GOOGLE_CLIENT_ID') or 'PASTE_CLIENT_ID_HERE'
