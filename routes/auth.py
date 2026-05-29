@@ -201,3 +201,54 @@ def logout():
     session.clear()
     flash('Logged out successfully.', 'success')
     return redirect(url_for('events.home'))
+
+@auth_bp.route('/login/firebase', methods=['POST'])
+def firebase_login():
+    from flask import jsonify
+    data = request.json
+    id_token = data.get('id_token')
+    
+    if not id_token:
+        return jsonify({"status": "error", "message": "Missing ID Token"}), 400
+        
+    try:
+        import urllib.request
+        import urllib.parse
+        import json
+        
+        # Verify the Firebase/Google ID token via Google's tokeninfo endpoint
+        verify_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}"
+        req = urllib.request.Request(verify_url)
+        with urllib.request.urlopen(req, timeout=10) as response:
+            token_data = json.loads(response.read().decode('utf-8'))
+            
+        email = token_data.get('email')
+        name = token_data.get('name') or 'Firebase User'
+        
+        if not email:
+            return jsonify({"status": "error", "message": "Failed to extract email from token"}), 400
+            
+        # Log in or register the student
+        user = db.users.find_one({"email": email})
+        if not user:
+            new_user = {
+                "name": name,
+                "email": email,
+                "role": "student"
+            }
+            res = db.users.insert_one(new_user)
+            user = db.users.find_one({"_id": res.inserted_id})
+            
+        session['user_id'] = str(user['_id'])
+        session['role'] = user['role']
+        session['name'] = user['name']
+        
+        if user['role'] in ['admin', 'organizer']:
+            session['admin_id'] = str(user['_id'])
+            session['admin_email'] = user['email']
+            
+        flash(f'Welcome, {user["name"]}! Successfully authenticated via Firebase.', 'success')
+        return jsonify({"status": "success", "redirect": url_for('dashboard.dashboard')})
+        
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Token verification failed: {str(e)}"}), 400
