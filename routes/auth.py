@@ -216,14 +216,29 @@ def firebase_login():
         import urllib.parse
         import json
         
-        # Verify the Firebase/Google ID token via Google's tokeninfo endpoint
-        verify_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}"
-        req = urllib.request.Request(verify_url)
+        # Verify the Firebase ID token via Firebase's Identity Toolkit accounts:lookup API
+        from flask import current_app
+        api_key = current_app.config.get('FIREBASE_API_KEY') or 'AIzaSyByNC6aSVFye8rEDwFyq-IMyVawdMU_Wtk'
+        verify_url = f"https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={api_key}"
+        
+        req_body = json.dumps({"idToken": id_token}).encode('utf-8')
+        req = urllib.request.Request(
+            verify_url,
+            data=req_body,
+            headers={'Content-Type': 'application/json'},
+            method="POST"
+        )
+        
         with urllib.request.urlopen(req, timeout=10) as response:
-            token_data = json.loads(response.read().decode('utf-8'))
+            res_data = json.loads(response.read().decode('utf-8'))
             
-        email = token_data.get('email')
-        name = token_data.get('name') or 'Firebase User'
+        users = res_data.get('users', [])
+        if not users:
+            return jsonify({"status": "error", "message": "No user found for this token"}), 400
+            
+        user_info = users[0]
+        email = user_info.get('email')
+        name = user_info.get('displayName') or 'Firebase User'
         
         if not email:
             return jsonify({"status": "error", "message": "Failed to extract email from token"}), 400

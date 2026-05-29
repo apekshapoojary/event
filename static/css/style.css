@@ -527,61 +527,89 @@ input::placeholder {
 }
 
 
-/* Responsive Layout & Mobile Optimizations */
-@media (max-width: 768px) {
-    /* Sidebar Navigation Transformation */
+/* Elite Mobile Sidebar Toggle & Slide-out drawer */
+.mobile-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.mobile-toggle:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 998;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all 0.35s ease;
+}
+
+body:has(.sidebar.active) .sidebar-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Responsive Layout & Mobile Drawer Nav */
+@media (max-width: 992px) {
+    /* Fixed Left Slide-Out Sidebar Drawer */
     .sidebar {
-        position: relative !important;
-        width: 100% !important;
-        height: auto !important;
-        min-height: auto !important;
-        padding: 15px 20px !important;
-        border-right: none !important;
-        border-bottom: 1px solid var(--border) !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: -280px !important;
+        width: 280px !important;
+        height: 100vh !important;
+        z-index: 999 !important;
+        background: rgba(10, 10, 15, 0.96) !important;
+        backdrop-filter: blur(30px) !important;
+        -webkit-backdrop-filter: blur(30px) !important;
+        border-right: 1px solid var(--border) !important;
+        box-shadow: none !important;
         display: flex !important;
-        flex-direction: row !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        z-index: 100 !important;
+        flex-direction: column !important;
+        padding: 30px 0 !important;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .sidebar.active {
+        left: 0 !important;
+        box-shadow: 15px 0 50px rgba(0, 0, 0, 0.8) !important;
     }
 
     .sidebar .logo {
-        padding: 0 !important;
-        margin-bottom: 0 !important;
+        padding: 0 30px !important;
+        margin-bottom: 30px !important;
         display: flex !important;
         align-items: center !important;
-        gap: 8px !important;
-    }
-
-    .sidebar .logo .brand {
-        font-size: 1.1rem !important;
+        gap: 12px !important;
     }
 
     .sidebar ul {
-        display: flex !important;
-        flex-direction: row !important;
-        justify-content: flex-end !important;
-        gap: 5px !important;
-        flex-wrap: wrap !important;
-        width: auto !important;
-    }
-
-    .sidebar ul li {
-        margin-bottom: 0 !important;
+        display: block !important;
+        width: 100% !important;
     }
 
     .sidebar ul li a {
-        padding: 8px 12px !important;
-        font-size: 0.75rem !important;
-        gap: 8px !important;
+        padding: 12px 30px !important;
+        font-size: 0.9rem !important;
     }
 
     .sidebar div {
-        margin-top: 0 !important;
-        padding: 0 !important;
+        padding: 30px !important;
     }
 
-    /* Content Area Adjustments */
+    /* Content Area full width */
     .main-content {
         margin-left: 0 !important;
         width: 100% !important;
