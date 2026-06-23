@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container glass-card" data-aos="fade-up">
+    <div class="auth-header" style="text-align: center; margin-bottom: 30px;">
+        <h2>Welcome Back</h2>
+        <p style="opacity: 0.6;">Secure gateway for campus organizers and students</p>
+    </div>
+    
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="email@college.edu" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Sign In to Dashboard</button>
+
+        <div style="margin: 20px 0; display: flex; align-items: center; gap: 10px; opacity: 0.3;">
+            <div style="flex: 1; height: 1px; background: #000;"></div>
+            <span style="font-size: 0.7rem; font-weight: 800; color: #1e293b;">OR</span>
+            <div style="flex: 1; height: 1px; background: #000;"></div>
+        </div>
+
+        <a href="/login/google" id="btnGoogleSignIn" class="btn-google" style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px; background: #fff; border: 1px solid #e2e8f0; color: #1e293b; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: 0.3s; box-sizing: border-box; border-radius: 8px;">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" style="width: 18px;">
+            Sign in with Google
+        </a>
+    </form>
+    
+    <div class="auth-footer" style="text-align: center; margin-top: 20px;">
+        <p>Don't have an account? <a href="/register" style="color: var(--primary); font-weight: 600;">Register here</a></p>
+    </div>
+</div>
+<!-- Firebase App and Auth compatibility SDKs -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script>
+    // Paste your Firebase Config Object below:
+    const firebaseConfig = {
+        apiKey: "AIzaSyByNC6aSVFye8rEDwFyq-IMyVawdMU_Wtk",
+        authDomain: "event-management-e37fc.firebaseapp.com",
+        projectId: "event-management-e37fc",
+        storageBucket: "event-management-e37fc.firebasestorage.app",
+        messagingSenderId: "515685530456",
+        appId: "1:515685530456:web:baf5b5024647c8da4d832d",
+        measurementId: "G-0NGH8HLJ99"
+    };
+
+    // Initialize Firebase only if the API key is actually configured
+    let firebaseInitialized = false;
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        firebaseInitialized = true;
+        console.log("Firebase initialized successfully.");
+    } else {
+        console.log("Firebase is running in local fallback mode (mock login active).");
+    }
+
+    document.getElementById("btnGoogleSignIn").addEventListener("click", function(e) {
+        if (!firebaseInitialized) {
+            // If Firebase is not configured, proceed with standard/mock backend sign-in redirect
+            return;
+        }
+
+        // Firebase is active, prevent default navigation redirect and use popup
+        e.preventDefault();
+        
+        const provider = new firebase.auth.GoogleAuthProvider();
+        firebase.auth().signInWithPopup(provider)
+            .then((result) => {
+                return result.user.getIdToken();
+            })
+            .then((idToken) => {
+                // Send the ID token securely to Flask backend
+                return fetch('/login/firebase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id_token: idToken })
+                });
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    window.location.href = data.redirect;
+                } else {
+                    alert("Firebase Authentication failed: " + data.message);
+                }
+            })
+            .catch((error) => {
+                console.error(error);
+                alert("Google Sign-In failed: " + error.message);
+            });
+    });
+</script>
+{% endblock %}

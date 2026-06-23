@@ -29,7 +29,7 @@ def send_templated_email(msg):
     Thread(target=send_async_email, args=(app, msg)).start()
     return True
 
-def send_registration_email(to_email, user_name, event_name, event_date, registration_time):
+def send_registration_email(to_email, user_name, event_name, event_date, registration_time, qr_code_path=None):
     msg = Message(f"Registration Confirmed: {event_name}",
                   recipients=[to_email])
     msg.body = (f"Hi {user_name},\n\n"
@@ -37,8 +37,16 @@ def send_registration_email(to_email, user_name, event_name, event_date, registr
                 f"Registration Details:\n"
                 f"- Event Date: {event_date}\n"
                 f"- Confirmed At: {registration_time}\n\n"
-                f"Please show your institutional dashboard at the venue to scan the event attendance QR code on the day of the event.\n\n"
+                f"Please show your institutional dashboard or present the attached QR code at the venue on the day of the event.\n\n"
                 f"Best regards,\nCampus Prestige Team")
+    
+    if qr_code_path:
+        try:
+            with current_app.open_resource(qr_code_path) as fp:
+                msg.attach("Entry_Pass_QR.png", "image/png", fp.read())
+        except Exception as e:
+            print(f"[Email Service] Failed to attach QR code: {e}")
+            
     return send_templated_email(msg)
 
 def send_certificate_email(to_email, user_name, event_name, pdf_path):

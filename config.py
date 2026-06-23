@@ -1,5 +1,14 @@
-from pymongo import MongoClient
 import os
+from pymongo import MongoClient
+
+# Load environment variables from .env file if it exists
+if os.path.exists('.env'):
+    with open('.env') as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith('#') and '=' in line:
+                key, val = line.split('=', 1)
+                os.environ[key.strip()] = val.strip().strip('"').strip("'")
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'secret123'

@@ -57,7 +57,8 @@ def register(event_id):
                 user_name=name,
                 event_name=event['title'],
                 event_date=event['date'],
-                registration_time=registration_time
+                registration_time=registration_time,
+                qr_code_path=qr_filename
             )
         
         flash('Registration successful! Your entry pass QR code has been generated.', 'success')

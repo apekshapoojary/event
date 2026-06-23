@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+
+{% block content %}
+<div class="header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h2 style="margin:0;">Manage Events</h2>
+    <a href="/create_event" class="btn-action" style="padding: 12px 24px; border-radius: 12px;"><i class="fas fa-plus"></i> New Event</a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td style="font-weight: 600;">{{ event.title }}</td>
+                <td>{{ event.date }}</td>
+                <td>{{ event.venue }}</td>
+                <td style="display: flex; gap: 8px;">
+                    <a href="/admin/participants/{{ event._id|string }}" class="btn-action" style="background: var(--primary);"><i class="fas fa-users"></i> View Participants</a>
+                    <form action="/admin/delete_event/{{ event._id|string }}" method="POST" onsubmit="return confirm('Are you absolutely sure you want to delete this event and all its registrations? This action CANNOT be undone!');" style="margin: 0;">
+                        <button type="submit" class="btn-action" style="background: #ef4444; border: none; color: white; cursor: pointer;"><i class="fas fa-trash-alt"></i> Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-muted);">No events created yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

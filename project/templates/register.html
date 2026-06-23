@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container glass-card" data-aos="fade-up">
+    <div class="auth-header" style="text-align: center; margin-bottom: 30px;">
+        <h2>Join the Community</h2>
+        <p style="opacity: 0.6;">Create your profile for campus-wide event intelligence</p>
+    </div>
+    
+    <form action="/register" method="POST">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">College Email</label>
+            <input type="email" id="email" name="email" placeholder="john.doe@college.edu" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="role">User Role</label>
+            <select name="role" id="role">
+                <option value="student">Student / Participant</option>
+                <option value="organizer">Event Organizer</option>
+                <option value="admin">System Administrator</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Initialize Account</button>
+    </form>
+    
+    <div class="auth-footer" style="text-align: center; margin-top: 20px;">
+        <p>Already have an account? <a href="/login" style="color: var(--primary); font-weight: 600;">Login here</a></p>
+    </div>
+</div>
+{% endblock %}
